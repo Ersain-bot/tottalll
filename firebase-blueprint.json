@@ -1,0 +1,228 @@
+{
+  "entities": {
+    "UserPreferences": {
+      "title": "UserPreferences",
+      "description": "Synced playback preferences for the user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "volume": {
+          "type": "number"
+        },
+        "isMuted": {
+          "type": "boolean"
+        },
+        "repeatMode": {
+          "type": "string",
+          "enum": ["off", "all", "one"]
+        },
+        "isShuffled": {
+          "type": "boolean"
+        },
+        "playbackRate": {
+          "type": "number"
+        },
+        "visualizerEnabled": {
+          "type": "boolean"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "volume",
+        "isMuted",
+        "repeatMode",
+        "isShuffled",
+        "playbackRate",
+        "visualizerEnabled",
+        "updatedAt"
+      ]
+    },
+    "CloudTrack": {
+      "title": "CloudTrack",
+      "description": "Cloud-synced track metadata and listening counts (audio binary stays in local IndexedDB).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "artist": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "album": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "duration": {
+          "type": "number"
+        },
+        "format": {
+          "type": "string",
+          "enum": ["MP3", "WAV", "FLAC", "M4A", "OGG"]
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        },
+        "fileSize": {
+          "type": "number"
+        },
+        "isFavorite": {
+          "type": "boolean"
+        },
+        "playCount": {
+          "type": "number"
+        },
+        "addedAt": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "artist",
+        "album",
+        "duration",
+        "format",
+        "fileName",
+        "fileSize",
+        "isFavorite",
+        "playCount",
+        "addedAt",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "CloudPlaylist": {
+      "title": "CloudPlaylist",
+      "description": "Cloud-synced user playlist with ordered track IDs.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "trackIds": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "description",
+        "trackIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ListeningEntry": {
+      "title": "ListeningEntry",
+      "description": "Immutable play history entry synced to Firestore.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "trackId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "artist": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "duration": {
+          "type": "number"
+        },
+        "playedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "trackId",
+        "title",
+        "artist",
+        "duration",
+        "playedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/preferences/{prefId}": {
+      "schema": { "$ref": "#/entities/UserPreferences" },
+      "description": "User playback preferences document (keyed as 'default')."
+    },
+    "/users/{userId}/tracks/{trackId}": {
+      "schema": { "$ref": "#/entities/CloudTrack" },
+      "description": "User's cloud-synced track catalog metadata and play counts."
+    },
+    "/users/{userId}/playlists/{playlistId}": {
+      "schema": { "$ref": "#/entities/CloudPlaylist" },
+      "description": "User's custom playlists and ordered track lists."
+    },
+    "/users/{userId}/listeningHistory/{entryId}": {
+      "schema": { "$ref": "#/entities/ListeningEntry" },
+      "description": "Append-only listening activity history for user insights."
+    }
+  }
+}
